@@ -11,6 +11,7 @@ import * as math from "./view-math.mjs";
 import {closePanel, onPanelEvent, refreshPanel, renderPanel, stopSpeech} from "./panel.mjs";
 import {addToFolder, handoutFor, inFolder, rememberView, rememberedView, removeImageFromFolder, saveHandout}
   from "./store.mjs";
+import {tipUsed} from "./tips.mjs";
 import {countFeature, markUsed} from "./usage.mjs";
 
 /** Open viewers by application id. */
@@ -399,6 +400,12 @@ export class HandoutViewer {
     if ( this.isSample || this.counted.has(feature) ) return;
     this.counted.add(feature);
     countFeature(MODULE_ID, feature);
+    tipUsed(MODULE_ID, feature);
+  }
+
+  /** Show the toolbar for a moment, for example to point at one of its buttons. */
+  showToolbar() {
+    this.#showToolbar();
   }
 
   /* -------------------------------------------- */

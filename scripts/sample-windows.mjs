@@ -6,7 +6,8 @@
 import {MODULE_ID, t} from "./config.mjs";
 import {HandoutFolder} from "./folder-app.mjs";
 import {SAMPLE_IMAGE, SMALL_IMAGE, sampleFolderEntries, sampleHandout} from "./sample-data.mjs";
-import {closeSample, markSample, sampleActions, sampleId} from "./samples.mjs";
+import {closeSample, markSample, openSampleHtml, sampleActions, sampleId} from "./samples.mjs";
+import {tipListHtml} from "./tips.mjs";
 import {HandoutViewer} from "./viewer.mjs";
 
 const text = key => t(`SHL.Sample.${key}`);
@@ -117,5 +118,11 @@ export function sampleWindows() {
     await closeSample(id);
     return new SampleFolder({id}).render({force: true});
   }});
+  entries.push({id: "tips", label: text("tips"), open: () => openSampleHtml({moduleId: MODULE_ID, id: "tips", title: text("tips"), width: 520,
+    body: () => {
+      const element = document.createElement("div");
+      element.innerHTML = tipListHtml(MODULE_ID);
+      return element;
+    }})});
   return entries.map(entry => ({group, ...entry}));
 }

@@ -100,9 +100,14 @@ All options are in *Game Settings → Configure Settings → Sephral’s Handout
 | Warn about small pictures | The note for the GM about small or very large pictures, for you |
 | Collect shown pictures | Shown pictures go into the players' handout folders (default on) |
 | Show to late players | Minutes after showing a picture during which players who connect get it too (0 to 240, default 30, 0 is off) |
+| Show tips (Did you know?) | The line “Did you know?” at the top of image windows, for you, see [Tips](#tips) |
 | Handout folder | Opens your handout folder |
 | Self test | Checks the image window, the storage and a test viewer (GM) |
 | Save debug file | One file about all of Sephral’s modules for bug reports (GM), see [Debug file](#debug-file) |
+
+## Tips
+
+The top of an image window shows one short tip about a feature you have not used yet in this world (the lens, reading mode, reading aids, reading aloud, the handout folder and, for the GM, leading the players). *Show me* shows the toolbar and lets the button pulse, the arrow shows the next tip, the cross hides this tip for good, and *No tips* switches the line off. The client setting *Show tips* brings it back. Which tips you have used or hidden is kept in this browser only, nothing is sent. The sample window *Tips* lists all of them.
 
 ## Usage statistics
 

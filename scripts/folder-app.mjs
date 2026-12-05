@@ -6,6 +6,7 @@
 import {MODULE_ID, TEMPLATES, addSettingsGear, esc, isShown, openImage, setting, t} from "./config.mjs";
 import {folderSorted, isVideoPath} from "./handout-data.mjs";
 import {folderEntries, removeFromFolder, updateFolderEntry} from "./store.mjs";
+import {tipUsed} from "./tips.mjs";
 import {countFeature} from "./usage.mjs";
 
 const {ApplicationV2, HandlebarsApplicationMixin} = foundry.applications.api;
@@ -146,6 +147,7 @@ export class HandoutFolder extends HandlebarsApplicationMixin(ApplicationV2) {
 export function openFolder() {
   const app = foundry.applications.instances.get("shl-folder") ?? new HandoutFolder();
   countFeature(MODULE_ID, "folder");
+  tipUsed(MODULE_ID, "folder");
   if ( isShown(app) ) {
     app.bringToFront();
     return Promise.resolve(app);

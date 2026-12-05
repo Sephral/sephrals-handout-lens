@@ -11,11 +11,23 @@ import {noticeNewVersions, runSelfTest} from "./selftest.mjs";
 import {changeLanguage, registerSettings} from "./settings.mjs";
 import {addToFolder, folderEntries, handoutFor} from "./store.mjs";
 import {closeForAll, openMissedPicture, registerSync, shareView} from "./sync.mjs";
+import {registerTips, renderTip} from "./tips.mjs";
 import {registerUsage} from "./usage.mjs";
 import {HandoutViewer} from "./viewer.mjs";
 
 Hooks.once("init", () => {
   registerHubModule({moduleId: MODULE_ID, tested: TESTED_VERSIONS});
+  // "Did you know?" tips at the top of the picture window, for features that are easy to miss
+  const wake = root => HandoutViewer.all().find(viewer => viewer.app?.element === root)?.showToolbar();
+  const tool = name => `.shl-toolbar [data-shl-action='${name}']`;
+  registerTips(MODULE_ID, [
+    {key: "lens", text: "SHL.Tips.lens"},
+    {key: "readingMode", text: "SHL.Tips.reading", highlight: tool("reading"), show: wake},
+    {key: "readingAids", text: "SHL.Tips.aids", highlight: tool("aids"), show: wake},
+    {key: "readAloud", text: "SHL.Tips.aloud"},
+    {key: "folder", text: "SHL.Tips.folder", highlight: tool("folder"), show: wake},
+    {key: "followView", text: "SHL.Tips.follow", player: false, highlight: tool("lead"), show: wake}
+  ]);
   registerSettings({
     language: value => changeLanguage(value, redraw),
     redraw,
@@ -87,7 +99,9 @@ Hooks.once("ready", async () => {
  */
 function onRenderImagePopout(app, element) {
   if ( !setting("enabled") || conflictingModule() ) return;
-  HandoutViewer.attach(app, element);
+  HandoutViewer.attach(app, element).then(viewer => {
+    if ( viewer && !app.isSample ) renderTip(element.querySelector(".window-content"), MODULE_ID, {app});
+  });
 }
 
 /** Redraw after a setting changed; switching the viewer on or off applies to open windows at once. */

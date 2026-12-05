@@ -229,6 +229,14 @@
       "Entry": "Save Debug File (Sephral’s Modules)",
       "Saved": "Debug file {file} saved. It contains chat text and whispers, check it before you share it."
     },
+    "Tips": {
+      "lens": "Hold Shift over a picture and a lens shows the spot under the pointer enlarged.",
+      "reading": "Reading mode fills the whole screen with the picture. Esc takes you back out.",
+      "aids": "The reading aids in the toolbar change contrast, brightness and angle, so faint or tilted writing becomes readable.",
+      "aloud": "If a picture has a transcript, “Read aloud” reads it out to you.",
+      "folder": "The bookmark in the toolbar keeps a picture in your handout folder, so you can open it again later.",
+      "follow": "With “Players follow my view” everyone sees exactly what you see while you zoom and move."
+    },
     "Sample": {
       "group": "Handout Lens",
       "reading": "Picture with reading sections",
@@ -241,6 +249,7 @@
       "alone": "Looking around alone",
       "small": "Picture too small (GM)",
       "folder": "Handout folder",
+      "tips": "Tips: Did you know?",
       "title": "Letter from the harbor master",
       "caption": "A letter found in the harbor office",
       "whole": "The harbor master asks the party to meet him at the old mill before sunrise. He writes that the cargo of the ship Gull is missing and that he trusts nobody in the harbor.",
