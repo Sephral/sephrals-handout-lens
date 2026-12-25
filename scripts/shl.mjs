@@ -2,6 +2,7 @@ import {MODULE_ID, TESTED_VERSIONS, canEdit, conflictingModule, keyOf, openImage
 import {registerDebug} from "./debug.mjs";
 import {saveDebugFile} from "./debug-file.mjs";
 import {registerHubModule} from "./hub.mjs";
+import {registerTools} from "./menu.mjs";
 import {openFolder, refreshFolder} from "./folder-app.mjs";
 import {registerKeys} from "./keys.mjs";
 import {sampleBlocked} from "./samples.mjs";
@@ -17,6 +18,7 @@ import {HandoutViewer} from "./viewer.mjs";
 
 Hooks.once("init", () => {
   registerHubModule({moduleId: MODULE_ID, tested: TESTED_VERSIONS});
+  registerTools(MODULE_ID, {tools: [{id: "folder", title: "SHL.Folder.title", icon: "fa-solid fa-folder-open", category: "lookup", order: 50, open: () => openFolder()}]});
   // "Did you know?" tips at the top of the picture window, for features that are easy to miss
   const wake = root => HandoutViewer.all().find(viewer => viewer.app?.element === root)?.showToolbar();
   const tool = name => `.shl-toolbar [data-shl-action='${name}']`;
