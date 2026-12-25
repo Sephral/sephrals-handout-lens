@@ -5,7 +5,7 @@
  */
 
 import {MODULE_ID, SOCKET, keyOf, openImage, setting, t} from "./config.mjs";
-import {cleanMessage, isVideoPath} from "./handout-data.mjs";
+import {cleanMessage, isVideoPath, wasMissed} from "./handout-data.mjs";
 import {HandoutViewer} from "./viewer.mjs";
 import {addToFolder, clearCurrentShown, currentShown, setCurrentShown} from "./store.mjs";
 import {frameOf, resolutionNote} from "./view-math.mjs";
@@ -205,13 +205,22 @@ async function visibleTitle({title, uuid, showTitle}) {
 }
 
 /**
+ * The two clocks a shown picture is dated with: the server's, which starts anew with every start of the server, and
+ * this computer's, which can be wrong.
+ * @returns {{at: number, wall: number}}
+ */
+function clocks() {
+  return {at: game.time.serverTime, wall: Date.now()};
+}
+
+/**
  * Foundry delivered a picture the GM shows: it goes into the handout folder.
  * @param {{image: string, title?: string, caption?: string, uuid?: string, showTitle?: boolean}} data
  */
 async function onShareReceived(data) {
   if ( !data?.image ) return;
   try {
-    globalThis.localStorage?.setItem(RECEIVED_STORE, JSON.stringify({key: keyOf(data.image), at: game.time.serverTime}));
+    globalThis.localStorage?.setItem(RECEIVED_STORE, JSON.stringify({key: keyOf(data.image), ...clocks()}));
   } catch {
     // Without storage the picture may open once more after a reload
   }
@@ -246,7 +255,7 @@ function onShareSent(data) {
   if ( !data?.image ) return;
   const key = keyOf(data.image);
   setCurrentShown({key, src: data.image, title: data.title ?? "", caption: data.caption ?? "", uuid: data.uuid ?? "",
-    showTitle: data.showTitle, users: Array.isArray(data.users) ? data.users : [], at: game.time.serverTime});
+    showTitle: data.showTitle, users: Array.isArray(data.users) ? data.users : [], ...clocks()});
   if ( !setting("resolutionHint") || warned.has(key) || isVideoPath(data.image) ) return;
   const probe = new Image();
   probe.onload = () => {
@@ -264,16 +273,14 @@ function onShareSent(data) {
 export function openMissedPicture() {
   if ( game.user.isGM ) return;
   const shown = currentShown();
-  const minutes = setting("lateJoinMinutes");
-  // Times on the server's clock, so a player's wrong clock does not matter
-  if ( !shown.src || !minutes || !(game.time.serverTime - (shown.at ?? 0) < minutes * 60000) ) return;
-  if ( shown.users?.length && !shown.users.includes(game.user.id) ) return;
+  if ( !shown.src || (shown.users?.length && !shown.users.includes(game.user.id)) ) return;
+  let received = null;
   try {
-    const received = JSON.parse(globalThis.localStorage?.getItem(RECEIVED_STORE) ?? "null");
-    if ( (received?.key === shown.key) && (received.at > shown.at - 5000) ) return;
+    received = JSON.parse(globalThis.localStorage?.getItem(RECEIVED_STORE) ?? "null");
   } catch {
     // Unknown: show it
   }
+  if ( !wasMissed(shown, received, clocks(), setting("lateJoinMinutes")) ) return;
   const open = foundry.applications.instances;
   for ( const app of open.values() ) {
     if ( (app instanceof foundry.applications.apps.ImagePopout) && (keyOf(app.options.src) === shown.key) ) return;

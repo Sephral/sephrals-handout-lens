@@ -6,7 +6,7 @@ const menus = new Map();
 const hooks = [];
 const values = {
   enabled: true,
-  current: {key: "maps/letter.webp", src: "maps/letter.webp", title: "Letter", users: ["u1", "u2"], at: 5},
+  current: {key: "maps/letter.webp", src: "maps/letter.webp", title: "Letter", users: ["u1", "u2"], at: 5, wall: 7},
   handouts: {a: {regions: [{}, {}], text: "Dear friend"}, b: {regions: [{}], text: ""}},
   folder: [{id: "1", src: "maps/letter.webp"}]
 };
@@ -41,7 +41,7 @@ test("the lens' part counts handouts and names the conflicting module", () => {
   const state = describeState();
   assert.equal(state.enabled, true);
   assert.deepEqual(state.conflicts, [{id: "handout-ping-viewer", active: false}, {id: "gambitsImageViewer", active: true}]);
-  assert.deepEqual(state.shown, {key: "maps/letter.webp", src: "maps/letter.webp", title: "Letter", showTitle: null, users: 2, at: 5});
+  assert.deepEqual(state.shown, {key: "maps/letter.webp", src: "maps/letter.webp", title: "Letter", showTitle: null, users: 2, at: 5, wall: 7});
   assert.deepEqual(state.handouts, {pictures: 2, sections: 3, transcripts: 1});
   assert.equal(state.folderEntries, 1);
   assert.deepEqual(state.viewers, []);

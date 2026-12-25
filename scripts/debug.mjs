@@ -31,9 +31,9 @@ export function describeState() {
     enabled: attempt(() => setting("enabled")),
     conflicts: CONFLICTS.map(id => ({id, active: !!game.modules.get(id)?.active})),
     shown: attempt(() => {
-      const {key, src, title, showTitle, users, at} = currentShown();
+      const {key, src, title, showTitle, users, at, wall} = currentShown();
       return {key: key ?? null, src: src ?? null, title: title ?? null, showTitle: showTitle ?? null,
-        users: Array.isArray(users) ? users.length : null, at: at ?? null};
+        users: Array.isArray(users) ? users.length : null, at: at ?? null, wall: wall ?? null};
     }),
     handouts: attempt(() => {
       const all = Object.values(setting("handouts") ?? {});

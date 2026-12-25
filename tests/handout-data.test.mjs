@@ -91,3 +91,31 @@ test("messages are checked and cut to what the module uses", () => {
   assert.equal(d.cleanMessage({type: "view", key: "a", frame: {cx: 1, cy: 2, iw: 3, ih: 4, r: 5}, region: "x"}).region, -1);
   assert.deepEqual(d.cleanMessage({type: "request", key: "k", from: "p"}), {type: "request", key: "k", from: "p"});
 });
+
+test("a picture is missed for a short while, and not again after the server started anew", () => {
+  const MIN = 60000, day = 24 * 60 * MIN, wall = Date.UTC(2026, 11, 24, 20);
+  const shown = {key: "a", at: 60 * MIN, wall};
+  const after = minutes => ({at: shown.at + minutes * MIN, wall: wall + minutes * MIN});
+  assert.equal(d.wasMissed(shown, null, after(5), 30), true);
+  assert.equal(d.wasMissed(shown, null, after(31), 30), false);
+  assert.equal(d.wasMissed(shown, null, after(5), 0), false, "switched off");
+  // The next day the server's clock starts at 0 again: before the old time, and right after it
+  assert.equal(d.wasMissed(shown, null, {at: 2 * MIN, wall: wall + day}, 30), false);
+  assert.equal(d.wasMissed(shown, null, {at: 65 * MIN, wall: wall + day}, 30), false);
+  // A player's clock that is a little off does not matter
+  assert.equal(d.wasMissed(shown, null, {at: shown.at + 5 * MIN, wall: wall + 12 * MIN}, 30), true);
+  assert.equal(d.wasMissed(shown, null, {at: shown.at - 2000, wall: wall - 8 * MIN}, 30), true);
+  // Pictures remembered by an older version have no date of a computer
+  assert.equal(d.wasMissed({key: "a", at: shown.at}, null, after(5), 30), false);
+});
+
+test("a picture this browser already had does not open again, shown once more it does", () => {
+  const MIN = 60000, day = 24 * 60 * MIN, wall = Date.UTC(2026, 11, 24, 20);
+  const shown = {key: "a", at: 60 * MIN, wall}, now = {at: 62 * MIN, wall: wall + 2 * MIN};
+  assert.equal(d.wasMissed(shown, {key: "a", at: 60 * MIN + 300, wall: wall + 300}, now, 30), false);
+  assert.equal(d.wasMissed(shown, {key: "a", at: 60 * MIN + 300}, now, 30), false, "received with an older version");
+  assert.equal(d.wasMissed(shown, {key: "a", at: 40 * MIN, wall: wall - 20 * MIN}, now, 30), true, "shown again later");
+  assert.equal(d.wasMissed(shown, {key: "b", at: 61 * MIN, wall}, now, 30), true, "another picture");
+  // Received late on an evening long ago, when the server had been running for longer
+  assert.equal(d.wasMissed(shown, {key: "a", at: 300 * MIN, wall: wall - 7 * day}, now, 30), true);
+});

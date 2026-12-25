@@ -266,3 +266,26 @@ export function makeId() {
   for ( let i = 0; i < 16; i++ ) id += chars[Math.floor(Math.random() * chars.length)];
   return id;
 }
+
+/** How far the clocks of two computers may be apart, in milliseconds. */
+const CLOCK_LEEWAY = 10 * 60000;
+
+/**
+ * Whether a player who connects now still gets the picture the GM showed: it was shown a short while ago and this
+ * browser did not have it yet. Minutes are counted on the server's clock, so a wrong clock does not matter. That clock
+ * starts at 0 with every start of the server, so the clocks of the computers tell a picture of an earlier start apart.
+ * @param {{key: string, at?: number, wall?: number}} shown                What the GM showed, and when
+ * @param {{key: string, at?: number, wall?: number}|null} received        The last picture this browser got
+ * @param {{at: number, wall: number}} now
+ * @param {number} minutes                                                 The setting, 0 is off
+ * @returns {boolean}
+ */
+export function wasMissed(shown, received, now, minutes) {
+  const span = minutes * 60000;
+  if ( !(span > 0) || !Number.isFinite(shown.at) || !Number.isFinite(shown.wall) ) return false;
+  const ago = now.at - shown.at;
+  // A few seconds below 0 are the way over the network, more is a server that started since
+  if ( (ago < -5000) || (ago >= span) || (now.wall - shown.wall >= span + CLOCK_LEEWAY) ) return false;
+  if ( received?.key !== shown.key ) return true;
+  return !((received.at > shown.at - 5000) && ((received.wall ?? shown.wall) > shown.wall - CLOCK_LEEWAY));
+}
